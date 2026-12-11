@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Less Crowded Disney · Parks & Findings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .finding { border-left: 6px solid var(--gold); }
+  .finding .big { font-family: "Fraunces", Georgia, serif; font-size: 1.9rem; font-weight: 700; color: var(--night); line-height: 1.1; margin-bottom: 6px; }
+  .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0 20px; }
+  .cal { display: grid; grid-template-columns: 46px repeat(31, 1fr); gap: 2px; font-size: 0.72rem; }
+  .cal div { height: 26px; display: flex; align-items: center; justify-content: center; border-radius: 3px; }
+  .cal .lbl { justify-content: flex-start; font-weight: 600; color: var(--ink-soft); }
+  .cal .cell { cursor: default; transition: transform 0.1s; }
+  .cal .cell:hover { transform: scale(1.35); outline: 2px solid var(--night); z-index: 2; position: relative; }
+  .tip { position: fixed; pointer-events: none; background: var(--night); color: #fff; padding: 8px 12px; border-radius: 8px;
+         font-size: 0.85rem; display: none; z-index: 60; box-shadow: var(--shadow); }
+  .scale { height: 12px; border-radius: 6px; width: 260px; background: linear-gradient(90deg, rgb(255,247,204), rgb(253,210,120), rgb(246,150,70), rgb(226,74,51), rgb(140,16,38)); }
+  .park { display: grid; grid-template-columns: 400px 1fr; gap: 0; overflow: hidden; padding: 0; }
+  .park .photo { background-size: cover; background-position: center; min-height: 100%; position: relative; }
+  .park .photo .credit { position: absolute; bottom: 0; left: 0; right: 0; padding: 8px 12px; font-size: 0.72rem;
+                          color: #fff; background: linear-gradient(transparent, rgba(0,0,0,0.75)); }
+  .park .photo .credit a { color: #fff; }
+  .park .body { padding: 30px; }
+  .ride { display: grid; grid-template-columns: 1fr 160px 56px; gap: 12px; align-items: center; padding: 7px 0; border-bottom: 1px solid #f1ede4; font-size: 0.95rem; }
+  .ride .bar { height: 12px; border-radius: 6px; }
+  .ride .yr { font-size: 0.75rem; color: var(--ink-soft); }
+  @media (max-width: 900px) { .park { grid-template-columns: 1fr; } .park .photo { min-height: 240px; } }
+</style>
+</head>
+<body>
+<header class="hero page-hero">
+  <div class="hero-stars"></div>
+  <div class="wrap" style="position:relative">
+    <div class="eyebrow" style="color:var(--gold)">Parks &amp; findings</div>
+    <h1>When the parks are busy, and what people wait for</h1>
+    <p class="lead">Results from the Python analysis: the crowd calendar for each park, how consistent it is from year to year, and which attractions draw the longest waits.</p>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="eyebrow">Key findings</div>
+    <h2>Six things the data shows</h2>
+    <div class="grid three" id="findings" style="margin-top:22px"></div>
+  </div>
+</section>
+
+<section style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="eyebrow">Q1 · Crowd patterns</div>
+    <h2>The crowd calendar</h2>
+    <p class="muted">Mean crowd score for every calendar day, 2023–2025. Hover a square for the exact value. Pick a park:</p>
+    <div class="tabs" id="calTabs"></div>
+    <div class="cal" id="cal"></div>
+    <div style="display:flex;gap:12px;align-items:center;margin-top:14px" class="small muted">0 (quiet)<div class="scale"></div>100 (busiest)</div>
+
+    <h3 style="margin-top:48px">By park and month</h3>
+    <div style="overflow:auto"><table class="clean heat" id="monthTable"></table></div>
+
+    <div class="grid two" style="margin-top:40px">
+      <div><h3>Weekday vs. weekend</h3><p class="muted small">Mean crowd score, 2023–2025. Differences are small next to seasonal swings.</p><div class="chart-box short"><canvas id="wkChart"></canvas></div></div>
+      <div><h3>Holiday vs. regular day</h3><p class="muted small">Mean crowd score, 2023–2025. Holidays push every park up, Epcot most of all.</p><div class="chart-box short"><canvas id="holChart"></canvas></div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="eyebrow">Q2 · Consistency</div>
+    <h2>Does the pattern repeat every year?</h2>
+    <p class="muted">Monthly mean crowd score for each year. The dashed line is 2026 (January–September), used as a check. Click a year in the legend to hide it.</p>
+    <div class="tabs" id="conTabs"></div>
+    <div class="grid two" style="align-items:start">
+      <div class="card"><div class="chart-box"><canvas id="conChart"></canvas></div></div>
+      <div class="card"><table class="clean" id="conTable"></table>
+        <p class="muted small" style="margin-top:12px">"Quiet / busy in all 3 years" = months that ranked among the 3 quietest (or busiest) in each of 2023, 2024 and 2025. The 2026 value is the correlation between 2026 and the 2023–2025 average for Jan–Sep (1.0 = identical shape).</p></div>
+    </div>
+  </div>
+</section>
+
+<section style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="eyebrow">Q3 · Popularity</div>
+    <h2>Which parks draw the longest waits?</h2>
+    <p class="muted">With no attendance data, wait time measures demand. <strong>Headliner wait</strong> = the average of each park's five longest attraction waits that year. Grey band = COVID years.</p>
+    <div class="tabs" id="popTabs"></div>
+    <div class="card"><div class="chart-box tall"><canvas id="popChart"></canvas></div></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="eyebrow">The four parks</div>
+    <h2>Top attractions and their trends</h2>
+    <p class="muted">Top five attractions still operating, ranked by 2025 average posted wait, with their yearly trend.</p>
+    <div id="parkCards" style="display:flex;flex-direction:column;gap:28px;margin-top:24px"></div>
+  </div>
+</section>
+
+<div class="tip" id="tip"></div>
+<script src="vendor/chart.umd.js"></script>
+<script src="assets/site_data.js"></script>
+<script src="common.js"></script>
+<script>
+const P = D.parks, M = D.months, C = D.parkColors;
+const avg = a => a.reduce((s, v) => s + v, 0) / a.length;
+
+// ---------- Findings ----------
+const corr = Object.fromEntries(D.consistency.map(r => [r.park, r["2026 vs baseline (correlation)"]]));
+const lv = D.levelByYear, y22 = lv.years.indexOf(2022), y25 = lv.years.indexOf(2025);
+const drop = avg(P.map(p => lv[p][y22])) - avg(P.map(p => lv[p][y25]));
+const quietDays = P.map(p => D.expected[p].slice(1)).map(a => a.indexOf(Math.min(...a.filter(v => v != null))));
+const findings = [
+  ["Dec 26 – Jan 5", "is the busiest stretch of the year at every park, with expected scores of about 75–95. Presidents' Day week in mid-February is the next peak."],
+  ["Late Aug – Sep", "is the quietest time of year (expected scores around 15–25; Epcot is also quiet in early July). Early-to-mid December is quiet too, just before the holiday rush."],
+  ["Weekends barely matter", "Weekday vs. weekend differs by 0–9 points, while seasons and holidays swing scores by 30–70 points. So the planner uses calendar dates, not weekdays."],
+  [`r = ${Math.min(...Object.values(corr)).toFixed(2)}–${Math.max(...Object.values(corr)).toFixed(2)}`, "The 2026 monthly pattern closely follows the 2023–2025 average at all four parks. September is a top-3 quiet month in all three baseline years at three of the four parks."],
+  [`−${drop.toFixed(0)} points`, "Average crowd scores fell from the 2022 reopening peak to 2025, so recent years are the best guide to the future."],
+  ["New rides drive demand", "Headliner waits jump when big attractions open: Animal Kingdom with Avatar Flight of Passage (2017), Hollywood Studios with Slinky Dog Dash and Star Wars (2018–2020), and Epcot with Guardians of the Galaxy (2022)."],
+];
+document.getElementById("findings").innerHTML = findings.map(([b, t]) =>
+  `<div class="card finding"><div class="big">${b}</div><p class="muted" style="margin:0">${t}</p></div>`).join("");
+
+// ---------- Park tabs helper ----------
+function tabs(el, onPick, start = 0) {
+  el.innerHTML = P.map((p, i) => `<span class="chip" data-i="${i}"><span class="dot" style="background:${C[p]}"></span>${p}</span>`).join("");
+  const chips = el.querySelectorAll(".chip");
+  const pick = i => { chips.forEach((c, k) => { c.classList.toggle("on", k === i); c.style.background = k === i ? C[P[k]] : "#fff"; }); onPick(P[i]); };
+  chips.forEach(c => c.addEventListener("click", () => pick(+c.dataset.i)));
+  pick(start);
+}
+
+// ---------- Calendar heatmap ----------
+const tip = document.getElementById("tip");
+tabs(document.getElementById("calTabs"), park => {
+  let html = `<div></div>` + Array.from({ length: 31 }, (_, d) => `<div class="lbl" style="justify-content:center">${d + 1}</div>`).join("");
+  D.calendarHeat[park].forEach((row, m) => {
+    html += `<div class="lbl">${M[m]}</div>` + row.map((v, d) =>
+      `<div class="cell" style="background:${heatColor(v)};color:${heatText(v)}" data-t="${M[m]} ${d + 1}: ${v == null ? "—" : v.toFixed(0)}${v == null ? "" : " · " + crowdBand(v)}">${v == null ? "" : ""}</div>`).join("");
+  });
+  const cal = document.getElementById("cal"); cal.innerHTML = html;
+  cal.querySelectorAll(".cell").forEach(c => {
+    c.addEventListener("mousemove", e => { tip.style.display = "block"; tip.textContent = `${park} · ${c.dataset.t}`;
+      tip.style.left = e.clientX + 14 + "px"; tip.style.top = e.clientY + 14 + "px"; });
+    c.addEventListener("mouseleave", () => tip.style.display = "none");
+  });
+});
+
+// ---------- Park x month table ----------
+document.getElementById("monthTable").innerHTML = `<thead><tr><th>Park</th>${M.map(m => `<th style="text-align:center">${m}</th>`).join("")}</tr></thead><tbody>` +
+  P.map(p => `<tr><td style="text-align:left !important;white-space:nowrap"><span style="color:${C[p]}">●</span> ${p}</td>${D.monthly[p].map(v =>
+    `<td style="background:${heatColor(v)};color:${heatText(v)}">${v.toFixed(0)}</td>`).join("")}</tr>`).join("") + "</tbody>";
+
+// ---------- Weekday / holiday bars ----------
+function pairChart(id, labels, src, colors) {
+  new Chart(document.getElementById(id), { type: "bar",
+    data: { labels: P, datasets: labels.map((l, k) => ({ label: l, data: P.map(p => src[p][k]), backgroundColor: colors[k], borderRadius: 6 })) },
+    options: { scales: { y: { min: 0, max: 80, title: { display: true, text: "Mean crowd score" } } } } });
+}
+pairChart("wkChart", ["Weekday", "Weekend"], D.weekendVsWeekday, ["#9bb3d6", "#1f3b73"]);
+pairChart("holChart", ["Regular day", "Holiday"], D.holidayVsRegular, ["#9bb3d6", "#d24a43"]);
+
+// ---------- Consistency ----------
+const yearStyle = { 2023: ["#9bb3d6", []], 2024: ["#4c78a8", []], 2025: ["#1f3b73", []], 2026: ["#f28e2b", [8, 6]] };
+let conChart;
+document.getElementById("conTable").innerHTML = `<thead><tr><th>Park</th><th>Quiet in all 3 years</th><th>Busy in all 3 years</th><th>2026 r</th></tr></thead><tbody>` +
+  D.consistency.map(r => `<tr><td><span style="color:${C[r.park]}">●</span> ${r.park}</td><td>${r["quiet in all 3 years"]}</td><td>${r["busy in all 3 years"]}</td><td><strong>${r["2026 vs baseline (correlation)"].toFixed(2)}</strong></td></tr>`).join("") + "</tbody>";
+tabs(document.getElementById("conTabs"), park => {
+  if (conChart) conChart.destroy();
+  conChart = new Chart(document.getElementById("conChart"), { type: "line",
+    data: { labels: M, datasets: Object.entries(D.yearlyMonthly[park]).map(([y, vals]) => ({ label: y, data: vals,
+      borderColor: yearStyle[y][0], backgroundColor: yearStyle[y][0], borderDash: yearStyle[y][1], borderWidth: 3, tension: 0.25, spanGaps: false })) },
+    options: { plugins: { title: { display: true, text: park, font: { size: 16 } } },
+      scales: { y: { min: 0, max: 100, title: { display: true, text: "Mean crowd score" } } } } });
+});
+
+// ---------- Popularity ----------
+const covidBand = { id: "covid", beforeDraw(c) { const x = c.scales.x, a = c.chartArea, ctx = c.ctx;
+  const l = x.getPixelForValue(c.data.labels.indexOf(2020)) - 20, r = x.getPixelForValue(c.data.labels.indexOf(2021)) + 20;
+  ctx.save(); ctx.fillStyle = "rgba(120,120,140,0.12)"; ctx.fillRect(l, a.top, r - l, a.bottom - a.top); ctx.restore(); } };
+let popChart;
+const popModes = [["Headliner wait (top 5)", D.headliner], ["Mean wait, all tracked attractions", D.allMean]];
+const popTabs = document.getElementById("popTabs");
+popTabs.innerHTML = popModes.map(([n], i) => `<span class="chip" data-i="${i}">${n}</span>`).join("");
+function drawPop(i) {
+  popTabs.querySelectorAll(".chip").forEach((c, k) => { c.classList.toggle("on", k === i); c.style.background = k === i ? "var(--night)" : "#fff"; });
+  const src = popModes[i][1];
+  if (popChart) popChart.destroy();
+  popChart = new Chart(document.getElementById("popChart"), { type: "line", plugins: [covidBand],
+    data: { labels: src.years, datasets: P.map(p => ({ label: p, data: src[p], borderColor: C[p], backgroundColor: C[p], borderWidth: 3.5, tension: 0.25, pointRadius: 4 })) },
+    options: { scales: { y: { beginAtZero: true, title: { display: true, text: "Minutes" } } } } });
+}
+popTabs.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => drawPop(+c.dataset.i)));
+drawPop(0);
+
+// ---------- Park cards ----------
+const PHOTOS = {
+  "Magic Kingdom": ["Cinderella_Castle_at_Magic_Kingdom.jpg", "Cinderella Castle", "Jedi94"],
+  "Epcot": ["Spaceship_Earth,_EPCOT.jpg", "Spaceship Earth", "Jedi94"],
+  "Hollywood Studios": ["The_Twilight_Zone_Tower_of_Terror,_2024.jpg", "The Twilight Zone Tower of Terror", "Jedi94"],
+  "Animal Kingdom": ["Tree_of_Life,_Disney's_Animal_Kingdom.jpg", "The Tree of Life", "Jedi94"],
+};
+const ext = Object.fromEntries(D.extremes.map(r => [r.park, r]));
+const hl = D.headliner, i19 = hl.years.indexOf(2019), i25 = hl.years.indexOf(2025);
+document.getElementById("parkCards").innerHTML = P.map((p, pi) => {
+  const [file, what, author] = PHOTOS[p];
+  const top = D.topAttractions[p], maxW = Math.max(...top.map(t => t.wait));
+  const e = ext[p];
+  return `<div class="card park">
+    <div class="photo" style="background-color:${C[p]};background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=900')">
+      <div class="credit">${what} · Photo: ${author}, <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file)}" target="_blank" rel="noopener">Wikimedia Commons</a> (license on file page)</div></div>
+    <div class="body">
+      <div class="eyebrow" style="color:${C[p]}">Park ${pi + 1} of 4</div>
+      <h2 style="margin-bottom:6px">${p}</h2>
+      <p class="muted" style="margin-bottom:18px">Quietest month: <strong>${e["quietest month"]}</strong> (${e["quietest month score"].toFixed(0)}) · Busiest month: <strong>${e["busiest month"]}</strong> (${e["busiest month score"].toFixed(0)}) ·
+        Headliner wait 2019 → 2025: <strong>${hl[p][i19].toFixed(0)} → ${hl[p][i25].toFixed(0)} min</strong></p>
+      <div class="grid two" style="gap:28px">
+        <div>${top.map(t => `<div class="ride"><div>${t.name}<div class="yr">in data since ${t.firstYear}</div></div>
+          <div class="bar" style="width:${(t.wait / maxW * 100).toFixed(0)}%;background:${C[p]}"></div><strong>${t.wait} min</strong></div>`).join("")}</div>
+        <div class="chart-box short"><canvas id="trend${pi}"></canvas></div>
+      </div>
+    </div></div>`;
+}).join("");
+const palette = ["#1b2340", "#e39b2d", "#2e9e5b", "#d24a43", "#8e44ad"];
+P.forEach((p, pi) => {
+  const years = Array.from({ length: 12 }, (_, k) => 2015 + k);
+  new Chart(document.getElementById("trend" + pi), { type: "line",
+    data: { labels: years, datasets: D.topAttractions[p].map((t, k) => ({ label: t.name.length > 26 ? t.name.slice(0, 25) + "…" : t.name,
+      data: years.map(y => t.trend[y] ?? null), borderColor: palette[k], backgroundColor: palette[k], borderWidth: 2.5, tension: 0.25, pointRadius: 2.5 })) },
+    options: { plugins: { legend: { position: "bottom", labels: { font: { size: 11 }, boxWidth: 8 } } },
+      scales: { y: { beginAtZero: true, title: { display: true, text: "Avg wait (min)" } } } } });
+});
+</script>
+</body>
+</html>

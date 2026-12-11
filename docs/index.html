@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Less Crowded Disney · About</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-stars"></div>
+  <div class="wrap" style="position:relative">
+    <div class="eyebrow" style="color:var(--gold)">M20P Final Project · Chris Liu</div>
+    <h1>Plan a <span class="accent">less crowded</span><br>Walt Disney World trip</h1>
+    <p class="lead">Given a travel window, a trip length, and the parks you want to see, which dates and park order have the lowest expected crowds, and which attractions should you ride first? This site answers that with 11+ years of historical crowd and wait-time data, analyzed in Python.</p>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:28px">
+      <a class="btn" href="planner.html">Plan my trip →</a>
+      <a class="btn ghost" href="parks.html">See the findings</a>
+    </div>
+    <div class="stats" id="heroStats"></div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap grid two" style="align-items:start">
+    <div>
+      <div class="eyebrow">Why it matters</div>
+      <h2>Crowds decide how much of your trip you spend in line</h2>
+      <p>A Disney World trip is expensive and usually only a few days long. On a busy day, popular attractions can post waits above an hour, which means fewer rides and more time standing still. Choosing the right dates and the right park for each day is one of the few things a visitor can fully control.</p>
+      <p>This project turns historical crowd data into a simple question: <strong>when should I go, and which park on which day?</strong></p>
+    </div>
+    <div class="card">
+      <div class="eyebrow">The three research questions</div>
+      <ol style="padding-left:1.2em;margin:0">
+        <li style="margin-bottom:12px"><strong>Patterns.</strong> How do daily crowd scores change by month, weekday, and day of the month at each park?</li>
+        <li style="margin-bottom:12px"><strong>Consistency.</strong> Do those patterns repeat across 2023, 2024 and 2025, and do they still hold in 2026?</li>
+        <li><strong>Popularity.</strong> Which parks and attractions draw the longest waits, and how has that changed over time?</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="eyebrow">Key definition</div>
+    <h2>What "less crowded" means here</h2>
+    <p class="lead">The dataset's crowd score (0–100) is <strong>not a head count</strong>. It rates how busy a park was on a day compared with that park's other days in the data. A date is <em>less crowded</em> if its expected score, the 2023–2025 average for that calendar date (±3 days), is lower.</p>
+    <div class="grid three" style="margin-top:28px">
+      <div class="card" style="border-top:6px solid var(--low)"><span class="band Low">Low</span><h3 style="margin-top:12px">0 – 33</h3><p class="muted" style="margin:0">Quieter than most days for that park. About 35% of 2023–2025 park-days.</p></div>
+      <div class="card" style="border-top:6px solid var(--moderate)"><span class="band Moderate">Moderate</span><h3 style="margin-top:12px">34 – 66</h3><p class="muted" style="margin:0">A typical day. About 40% of park-days.</p></div>
+      <div class="card" style="border-top:6px solid var(--high)"><span class="band High">High</span><h3 style="margin-top:12px">67 – 100</h3><p class="muted" style="margin:0">Among the park's busiest days. About 25% of park-days.</p></div>
+    </div>
+    <p class="muted small" style="margin-top:18px">Because scores are relative to each park, they are not used to say one park is more crowded than another. Parks are compared with posted wait times (minutes) instead.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="eyebrow">How this site is organized</div>
+    <h2>Explore the project</h2>
+    <div class="grid four" style="margin-top:24px">
+      <a class="card" href="data.html" style="text-decoration:none;color:inherit"><div style="font-size:1.8rem">📊</div><h3>Dataset</h3><p class="muted" style="margin:0">Scroll through all 16,682 park-days, see how the data was cleaned, and what it can and cannot tell us.</p></a>
+      <a class="card" href="code.html" style="text-decoration:none;color:inherit"><div style="font-size:1.8rem">🐍</div><h3>Code</h3><p class="muted" style="margin:0">Step through the Python notebook: each step's code, printed output, and charts.</p></a>
+      <a class="card" href="parks.html" style="text-decoration:none;color:inherit"><div style="font-size:1.8rem">🏰</div><h3>Parks & Findings</h3><p class="muted" style="margin:0">Crowd calendars, year-to-year patterns, and attraction wait-time trends for each park.</p></a>
+      <a class="card" href="planner.html" style="text-decoration:none;color:inherit"><div style="font-size:1.8rem">🗓️</div><h3>Trip Planner</h3><p class="muted" style="margin:0">Pick your dates and parks; get the quietest window and a day-by-day plan.</p></a>
+    </div>
+  </div>
+</section>
+
+<section class="tight">
+  <div class="wrap">
+    <div class="callout">
+      <strong>About this project.</strong> Built by Chris Liu for M20P, Introduction to Computer Programming with Python (UCLA, Fall 2026). The analysis is written in Python (pandas, Matplotlib) in a Jupyter notebook; the website shows the same numbers the notebook exports. Claude (Anthropic) was used as a GenAI assistant for planning, coding, and debugging, and all results were checked by running the code.
+    </div>
+  </div>
+</section>
+
+<script src="assets/site_data.js"></script>
+<script src="common.js"></script>
+<script>
+  const q = D.quality;
+  document.getElementById("heroStats").innerHTML = [
+    [q.rows.toLocaleString(), "daily park records"],
+    ["4", "Walt Disney World parks"],
+    ["2015–2026", "years of history"],
+    ["2023–2025", "baseline years used"],
+  ].map(([n, l]) => `<div class="stat"><div class="num">${n}</div><div class="label">${l}</div></div>`).join("");
+</script>
+</body>
+</html>

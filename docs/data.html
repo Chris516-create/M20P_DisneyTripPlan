@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Less Crowded Disney · Dataset</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .explorer { max-height: 560px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+  .explorer table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+  .explorer th { position: sticky; top: 0; background: var(--night); color: #fff; text-align: left; padding: 11px 12px;
+                 font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; white-space: nowrap; }
+  .explorer th:hover { color: var(--gold); }
+  .explorer td { padding: 8px 12px; border-bottom: 1px solid #f0ece3; white-space: nowrap; }
+  .explorer tr:hover td { background: #fffaf0; }
+  .scorebar { display: inline-block; height: 10px; border-radius: 5px; vertical-align: middle; margin-right: 8px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; margin-bottom: 16px; }
+  .flag { font-size: 0.8rem; padding: 2px 8px; border-radius: 6px; background: #eef1fb; color: #2f4aa0; margin-right: 4px; }
+  .flag.closure { background: #fde8e6; color: #b33a32; }
+</style>
+</head>
+<body>
+<header class="hero page-hero">
+  <div class="hero-stars"></div>
+  <div class="wrap" style="position:relative">
+    <div class="eyebrow" style="color:var(--gold)">The dataset</div>
+    <h1>Eleven years of Disney World crowd data</h1>
+    <p class="lead"><em>Walt Disney World Wait Times and Crowd Calendar</em>, published on Kaggle by chadwambles. It records a daily crowd score and posted attraction wait times for Magic Kingdom, Epcot, Hollywood Studios and Animal Kingdom, from January 2015 to September 2026.</p>
+    <a class="btn" href="https://www.kaggle.com/datasets/chadwambles/walt-disney-world-wait-times/data" target="_blank" rel="noopener">Open on Kaggle ↗</a>
+  </div>
+</header>
+
+<section class="tight">
+  <div class="wrap">
+    <div class="stats" id="qualityStats"></div>
+  </div>
+</section>
+
+<section class="tight">
+  <div class="wrap">
+    <div class="eyebrow">Explore the raw data</div>
+    <h2>Every park-day, scrollable</h2>
+    <p class="muted">This is the full <code>calendar_enriched.csv</code> table. Filter it, click a column header to sort, and scroll; more rows load as you go. Rows marked <span class="flag closure">closure</span> were removed in cleaning.</p>
+    <div class="filters">
+      <label class="field">Park <select id="fPark"><option value="">All parks</option></select></label>
+      <label class="field">Year <select id="fYear"><option value="">All years</option></select></label>
+      <label class="field">Month <select id="fMonth"><option value="">All months</option></select></label>
+      <label class="field">Crowd band <select id="fBand"><option value="">Any</option><option>Low</option><option>Moderate</option><option>High</option></select></label>
+      <label class="field">Holiday <select id="fHol"><option value="">Any day</option><option value="1">Holidays only</option></select></label>
+      <div id="count" class="muted" style="margin-left:auto;font-weight:600"></div>
+    </div>
+    <div class="explorer" id="explorer">
+      <table>
+        <thead><tr>
+          <th data-k="0">Date</th><th data-k="2">Day</th><th data-k="1">Park</th><th data-k="3">Crowd score ▾</th>
+          <th>Band</th><th data-k="4">vs. year avg</th><th data-k="8">Open hours</th><th>Flags</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div id="sentinel" style="height:30px"></div>
+    </div>
+  </div>
+</section>
+
+<section class="tight">
+  <div class="wrap">
+    <div class="eyebrow">Variables used</div>
+    <h2>What each column means</h2>
+    <div class="card" style="padding:8px 20px">
+      <table class="clean">
+        <thead><tr><th>File</th><th>Variable</th><th>Meaning</th><th>Used for</th></tr></thead>
+        <tbody>
+          <tr><td>calendar_enriched.csv</td><td><code>park_name</code>, <code>date</code>, <code>year</code>, <code>month</code></td><td>Which park, which day</td><td>Grouping, calendar position</td></tr>
+          <tr><td>calendar_enriched.csv</td><td><code>crowd_level_pct</code></td><td>Daily crowd score, 0–100, relative to that park's other days</td><td>Every crowd analysis and the planner</td></tr>
+          <tr><td>calendar_enriched.csv</td><td><code>crowd_rel_to_year</code></td><td>The day's score divided by that park's average for the year</td><td>Checked; shown in the explorer</td></tr>
+          <tr><td>calendar_enriched.csv</td><td><code>is_weekend</code>, <code>is_holiday</code>, <code>has_special_event</code></td><td>Day-type flags</td><td>Weekday and holiday comparisons</td></tr>
+          <tr><td>calendar_enriched.csv</td><td><code>operating_minutes</code></td><td>How long the park was open</td><td>Finding closure days</td></tr>
+          <tr><td>ride_stats.csv</td><td><code>ride_name</code>, <code>year</code>, <code>metric</code>, <code>minutes</code>, <code>is_archived</code></td><td>Yearly average / max posted wait per attraction</td><td>Attraction trends and recommendations</td></tr>
+          <tr><td>chained_index.csv</td><td><code>mean_wait_all_tracked</code></td><td>Park's yearly mean wait across tracked attractions</td><td>Park popularity</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="tight">
+  <div class="wrap grid two">
+    <div class="card">
+      <h3>Scores are relative to each park</h3>
+      <p class="muted small">Share of days in each 10-point score range, 2015–2026. All four parks have almost the same spread across 0–100, which shows the score ranks a day against that park's own history rather than counting people.</p>
+      <div class="chart-box"><canvas id="histChart"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Why 2023–2025 is the baseline</h3>
+      <p class="muted small">Mean crowd score by year. 2020–2021 (shaded) had COVID closures and capacity limits, and 2022 was an unusually busy reopening year. 2023–2025 are the most recent complete, normal years; 2026 (Jan–Sep) is kept as a check.</p>
+      <div class="chart-box"><canvas id="yearChart"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<section class="tight">
+  <div class="wrap">
+    <div class="eyebrow">Data preparation</div>
+    <h2>Cleaning steps</h2>
+    <div class="grid three" id="cleanSteps"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="eyebrow">How far can we trust it?</div>
+    <h2>Precision: strengths and weaknesses</h2>
+    <div class="grid two" style="margin-top:20px">
+      <div class="card" style="border-top:6px solid var(--low)">
+        <h3>Strengths</h3>
+        <ul class="pc pros">
+          <li><strong>Complete daily coverage:</strong> one row for every park and day, no duplicate park-days, and no missing crowd scores.</li>
+          <li><strong>Long history:</strong> 11+ years shows repeating seasonal patterns instead of one unusual year.</li>
+          <li><strong>Built from posted wait times:</strong> the measure reflects what visitors actually experience in line.</li>
+          <li><strong>Useful context flags:</strong> holidays, special events, rain and park hours let us explain peaks and spot closures.</li>
+          <li><strong>Consistent scale per park:</strong> every park uses the full 0–100 range, so dates are easy to compare within a park.</li>
+        </ul>
+      </div>
+      <div class="card" style="border-top:6px solid var(--high)">
+        <h3>Weaknesses</h3>
+        <ul class="pc cons">
+          <li><strong>Not a visitor count:</strong> there is no attendance data, and the exact formula behind the score is not documented.</li>
+          <li><strong>Relative, not absolute:</strong> a score of 40 at Magic Kingdom and 40 at Epcot are not the same number of people, so parks are compared with wait times instead.</li>
+          <li><strong>Posted waits can be inflated</strong> and do not include Lightning Lane, virtual queues, or ride breakdowns.</li>
+          <li><strong>Tracked attractions change by year</strong> (Magic Kingdom tracked anywhere from 26 to 43 attractions), which shifts park-level averages.</li>
+          <li><strong>2026 is partial</strong> (Jan–Sep) and some 2024–2026 rows lack park hours.</li>
+          <li><strong>History is not a forecast:</strong> new attractions, events, prices and school calendars can change future crowds.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="vendor/chart.umd.js"></script>
+<script src="assets/site_data.js"></script>
+<script src="assets/calendar_rows.js"></script>
+<script src="common.js"></script>
+<script>
+const ROWS = window.CALENDAR_ROWS;   // [date, parkIndex, weekday, score, relToYear, holiday, event, rainy, openMinutes]
+const q = D.quality;
+
+document.getElementById("qualityStats").innerHTML = [
+  [q.rows.toLocaleString(), "park-day rows"],
+  [q.duplicates, "duplicate park-days"],
+  [q.missingOperatingMinutes, "rows missing park hours"],
+  [q.zeroDays, "days with a score of 0"],
+  [q.closuresRemoved, "closure days removed"],
+  [q.baselineRows.toLocaleString(), "baseline rows (2023–25)"],
+].map(([n, l]) => `<div class="stat light"><div class="num">${n}</div><div class="label">${l}</div></div>`).join("");
+
+// ----- Explorer -----
+const fPark = document.getElementById("fPark"), fYear = document.getElementById("fYear"),
+      fMonth = document.getElementById("fMonth"), fBand = document.getElementById("fBand"), fHol = document.getElementById("fHol");
+D.parks.forEach((p, i) => fPark.innerHTML += `<option value="${i}">${p}</option>`);
+for (let y = 2015; y <= 2026; y++) fYear.innerHTML += `<option>${y}</option>`;
+D.months.forEach((m, i) => fMonth.innerHTML += `<option value="${i + 1}">${m}</option>`);
+
+let sortKey = 0, sortDir = 1, filtered = [], shown = 0;
+const tbody = document.getElementById("rows");
+const isClosure = r => r[3] === 0 && r[8] >= 0 && r[8] < 360;
+
+function applyFilters() {
+  filtered = ROWS.filter(r =>
+    (fPark.value === "" || r[1] == fPark.value) &&
+    (fYear.value === "" || r[0].startsWith(fYear.value)) &&
+    (fMonth.value === "" || +r[0].slice(5, 7) == fMonth.value) &&
+    (fBand.value === "" || crowdBand(r[3]) === fBand.value) &&
+    (fHol.value === "" || r[5] === 1));
+  filtered.sort((a, b) => (a[sortKey] > b[sortKey] ? 1 : a[sortKey] < b[sortKey] ? -1 : 0) * sortDir);
+  tbody.innerHTML = ""; shown = 0;
+  document.getElementById("count").textContent = `${filtered.length.toLocaleString()} rows`;
+  document.getElementById("explorer").scrollTop = 0;
+  renderMore();
+}
+function renderMore() {
+  const html = filtered.slice(shown, shown + 150).map(r => {
+    const flags = (r[5] ? '<span class="flag">holiday</span>' : "") + (r[6] ? '<span class="flag">event</span>' : "") +
+                  (r[7] ? '<span class="flag">rain</span>' : "") + (isClosure(r) ? '<span class="flag closure">closure</span>' : "");
+    return `<tr><td>${r[0]}</td><td>${r[2]}</td><td><span style="color:${D.parkColors[D.parks[r[1]]]};font-weight:700">●</span> ${D.parks[r[1]]}</td>
+      <td><span class="scorebar" style="width:${Math.max(r[3], 2)}px;background:${bandColor(r[3])}"></span>${r[3]}</td>
+      <td>${bandBadge(r[3])}</td><td>${r[4].toFixed(2)}</td><td>${r[8] < 0 ? "—" : (r[8] / 60).toFixed(1) + " h"}</td><td>${flags}</td></tr>`;
+  }).join("");
+  tbody.insertAdjacentHTML("beforeend", html);
+  shown += 150;
+}
+new IntersectionObserver(e => { if (e[0].isIntersecting && shown < filtered.length) renderMore(); },
+  { root: document.getElementById("explorer") }).observe(document.getElementById("sentinel"));
+[fPark, fYear, fMonth, fBand, fHol].forEach(el => el.addEventListener("change", applyFilters));
+document.querySelectorAll("th[data-k]").forEach(th => th.addEventListener("click", () => {
+  const k = +th.dataset.k;
+  sortDir = sortKey === k ? -sortDir : (k === 3 ? -1 : 1); sortKey = k;
+  document.querySelectorAll("th[data-k]").forEach(t => t.textContent = t.textContent.replace(/ [▴▾]$/, ""));
+  th.textContent += sortDir === 1 ? " ▴" : " ▾";
+  applyFilters();
+}));
+sortKey = 0; sortDir = -1; applyFilters();
+
+// ----- Histogram -----
+const bins = ["0–9", "10–19", "20–29", "30–39", "40–49", "50–59", "60–69", "70–79", "80–89", "90–100"];
+new Chart(document.getElementById("histChart"), {
+  type: "bar",
+  data: { labels: bins, datasets: D.parks.map((p, i) => {
+    const rows = ROWS.filter(r => r[1] === i), counts = Array(10).fill(0);
+    rows.forEach(r => counts[Math.min(9, Math.floor(r[3] / 10))]++);
+    return { label: p, data: counts.map(c => +(100 * c / rows.length).toFixed(1)), backgroundColor: D.parkColors[p] };
+  }) },
+  options: { scales: { y: { title: { display: true, text: "% of days" } }, x: { title: { display: true, text: "Crowd score" } } } }
+});
+
+// ----- Mean score by year -----
+const covid = { id: "covid", beforeDraw(c) { const x = c.scales.x, a = c.chartArea, ctx = c.ctx;
+  const i0 = D.levelByYear.years.indexOf(2020), i1 = D.levelByYear.years.indexOf(2021);
+  const l = x.getPixelForValue(i0) - 18, r = x.getPixelForValue(i1) + 18;
+  ctx.save(); ctx.fillStyle = "rgba(120,120,140,0.12)"; ctx.fillRect(l, a.top, r - l, a.bottom - a.top); ctx.restore(); } };
+new Chart(document.getElementById("yearChart"), {
+  type: "line", plugins: [covid],
+  data: { labels: D.levelByYear.years, datasets: D.parks.map(p => ({ label: p, data: D.levelByYear[p],
+    borderColor: D.parkColors[p], backgroundColor: D.parkColors[p], tension: 0.25, borderWidth: 3 })) },
+  options: { scales: { y: { min: 20, max: 80, title: { display: true, text: "Mean crowd score" } } } }
+});
+
+// ----- Cleaning steps -----
+document.getElementById("cleanSteps").innerHTML = [
+  ["Convert dates", "Dates become <code>datetime</code>; day-of-month and weekday columns are added."],
+  ["Remove closure days", `A score of 0 on a day open under 6 hours is a closure, not a quiet day: ${q.closuresRemoved} rows removed (Hurricane Milton, Oct 9 2024).`],
+  ["Keep real quiet days", "Other zero-score days had normal hours, so they stay in as genuinely quiet days."],
+  ["Choose baseline years", "2023–2025 for patterns and the planner; 2026 Jan–Sep only as a check; 2020–2022 left out."],
+  ["Tidy attraction data", "Yearly rows only, average-wait metric, no separate-ticket party events, duplicate attraction entries merged."],
+  ["Exclude closed attractions", "Archived attractions stay in the trend charts but are never recommended."],
+].map(([t, d], i) => `<div class="card"><div class="eyebrow">Step ${i + 1}</div><h3>${t}</h3><p class="muted" style="margin:0">${d}</p></div>`).join("");
+</script>
+</body>
+</html>

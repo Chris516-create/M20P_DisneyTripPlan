@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Less Crowded Disney · Trip Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .planner { display: grid; grid-template-columns: 380px 1fr; gap: 32px; align-items: start; }
+  .form { position: sticky; top: 88px; }
+  .form .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .parkchips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+  .presets { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .presets button { text-align: left; font: inherit; font-size: 0.9rem; padding: 10px 12px; border-radius: 10px;
+                    border: 1px dashed var(--line); background: #fdfbf6; cursor: pointer; color: var(--ink); }
+  .presets button:hover { border-color: var(--gold-deep); background: #fff8e6; }
+  .stepper { display: flex; align-items: center; gap: 10px; }
+  .stepper button { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--line); background: #fff;
+                    font-size: 1.3rem; cursor: pointer; }
+  .stepper .val { font-family: "Fraunces", Georgia, serif; font-size: 1.7rem; font-weight: 700; min-width: 34px; text-align: center; }
+  .plan-head { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+  .plan-head .dates { font-family: "Fraunces", Georgia, serif; font-size: 1.9rem; font-weight: 700; }
+  .meter { font-size: 1rem; color: var(--ink-soft); }
+  .days { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; }
+  .day { border-radius: 14px; background: #fff; border: 1px solid var(--line); overflow: hidden; box-shadow: var(--shadow); }
+  .day .top { padding: 14px 16px; color: #fff; }
+  .day .top .dow { font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.85; }
+  .day .top .dt { font-family: "Fraunces", Georgia, serif; font-size: 1.45rem; font-weight: 700; }
+  .day .top .pk { font-weight: 600; }
+  .day .mid { padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f1ede4; }
+  .day .mid .sc { font-family: "Fraunces", Georgia, serif; font-size: 1.6rem; font-weight: 700; }
+  .day ul { margin: 0; padding: 12px 16px 14px 32px; font-size: 0.88rem; }
+  .day ul li { margin-bottom: 4px; }
+  .alt { display: flex; gap: 16px; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f1ede4; font-size: 0.96rem; }
+  .err { color: var(--high); font-weight: 600; margin-top: 10px; }
+  .plan-block { margin-bottom: 44px; }
+  @media (max-width: 960px) { .planner { grid-template-columns: 1fr; } .form { position: static; } }
+</style>
+</head>
+<body>
+<header class="hero page-hero">
+  <div class="hero-stars"></div>
+  <div class="wrap" style="position:relative">
+    <div class="eyebrow" style="color:var(--gold)">Trip planner</div>
+    <h1>Find your quietest days</h1>
+    <p class="lead">Choose the parks you want, when you are free, and how many park days you need. The planner tests every possible window and park order, then returns the plan with the lowest expected crowd score.</p>
+  </div>
+</header>
+
+<section class="tight">
+  <div class="wrap planner">
+    <div class="card form">
+      <h3>1 · Parks</h3>
+      <p class="muted small" style="margin:0">Select one or more. Select none for <strong>no preference</strong>.</p>
+      <div class="parkchips" id="parkChips"></div>
+      <div class="muted small" id="prefNote"></div>
+
+      <h3 style="margin-top:22px">2 · When are you free?</h3>
+      <div class="row">
+        <label class="field">From <input type="date" id="start"></label>
+        <label class="field">To <input type="date" id="end"></label>
+      </div>
+
+      <h3 style="margin-top:22px">3 · Park days</h3>
+      <div class="stepper"><button id="minus">−</button><span class="val" id="nDays">4</span><button id="plus">+</button>
+        <span class="muted small">consecutive days (max 7)</span></div>
+
+      <button class="btn dark" id="go" style="width:100%;justify-content:center;margin-top:24px">Find my quietest dates ✦</button>
+      <div class="err" id="err"></div>
+
+      <h3 style="margin-top:28px;font-size:1rem">Try an example</h3>
+      <div class="presets" id="presets"></div>
+    </div>
+
+    <div>
+      <div class="legend" style="margin-bottom:22px">
+        <span><span class="sw" style="background:var(--low)"></span>Low 0–33</span>
+        <span><span class="sw" style="background:var(--moderate)"></span>Moderate 34–66</span>
+        <span><span class="sw" style="background:var(--high)"></span>High 67–100</span>
+        <span class="muted small">Score = how busy the park usually is on that date compared with its other days (2023–2025).</span>
+      </div>
+      <div id="results"></div>
+      <div class="card">
+        <h3>Expected crowd score across your travel window</h3>
+        <p class="muted small">Each line is one park's expected score for every date you are free. The gold band marks the recommended window.</p>
+        <div class="chart-box"><canvas id="windowChart"></canvas></div>
+      </div>
+      <div class="callout" style="margin-top:28px">
+        <strong>How it works.</strong> (1) Each date's expected score is the 2023–2025 average for the same calendar date, smoothed over ±3 days. (2) Every run of consecutive days inside your window is tested. (3) Inside each run, every way to place your parks on the days is tried; each chosen park must get at least one day, and extra days go to whichever park is quieter. (4) Windows are ranked by their average score (ties: lower busiest day). With no preference you get a <em>most popular</em> plan (parks with the longest headliner waits) and a <em>least crowded</em> plan (each day goes to the park that is quietest for itself; parks may repeat). These are historical estimates, not guarantees.
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="vendor/chart.umd.js"></script>
+<script src="assets/site_data.js"></script>
+<script src="common.js"></script>
+<script src="planner.js"></script>
+<script>
+const P = D.parks, C = D.parkColors;
+let selected = new Set(), nDays = 4, chart;
+const fmt = (d, opt) => d.toLocaleDateString("en-US", { timeZone: "UTC", ...opt });
+const iso = d => d.toISOString().slice(0, 10);
+
+// ----- Park chips -----
+const chipsEl = document.getElementById("parkChips");
+chipsEl.innerHTML = P.map((p, i) => `<span class="chip" data-p="${p}"><span class="dot" style="background:${C[p]}"></span>${p}</span>`).join("");
+function paintChips() {
+  chipsEl.querySelectorAll(".chip").forEach(c => { const on = selected.has(c.dataset.p);
+    c.classList.toggle("on", on); c.style.background = on ? C[c.dataset.p] : "#fff";
+    c.querySelector(".dot").style.background = on ? "#fff" : C[c.dataset.p]; });
+  document.getElementById("prefNote").textContent = selected.size ? `${selected.size} park${selected.size > 1 ? "s" : ""} selected` : "No preference: you will get two plans.";
+}
+chipsEl.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => {
+  selected.has(c.dataset.p) ? selected.delete(c.dataset.p) : selected.add(c.dataset.p); paintChips(); }));
+
+const setDays = n => { nDays = Math.max(1, Math.min(7, n)); document.getElementById("nDays").textContent = nDays; };
+document.getElementById("minus").onclick = () => setDays(nDays - 1);
+document.getElementById("plus").onclick = () => setDays(nDays + 1);
+
+// ----- Presets -----
+const PRESETS = [
+  ["❄️ Winter break · Animal Kingdom + Hollywood Studios · 4 days", ["Hollywood Studios", "Animal Kingdom"], "2026-12-12", "2027-01-02", 4],
+  ["🌸 Spring · Magic Kingdom only · 2 days in March", ["Magic Kingdom"], "2027-03-01", "2027-03-31", 2],
+  ["☀️ Summer · no preference · 3 days in June", [], "2027-06-01", "2027-06-30", 3],
+  ["🏰 All four parks · 5 days, Oct–Nov", P.slice(), "2027-10-01", "2027-11-30", 5],
+];
+document.getElementById("presets").innerHTML = PRESETS.map((p, i) => `<button data-i="${i}">${p[0]}</button>`).join("");
+document.querySelectorAll("#presets button").forEach(b => b.addEventListener("click", () => {
+  const [, parks, s, e, n] = PRESETS[+b.dataset.i];
+  selected = new Set(parks); paintChips(); document.getElementById("start").value = s; document.getElementById("end").value = e; setDays(n); run();
+}));
+
+// ----- Run -----
+function run() {
+  const err = document.getElementById("err"); err.textContent = "";
+  const s = document.getElementById("start").value, e = document.getElementById("end").value;
+  if (!s || !e) { err.textContent = "Please choose both dates."; return; }
+  const start = PLANNER.parseDate(s), end = PLANNER.parseDate(e);
+  const span = Math.round((end - start) / 86400000) + 1;
+  const parks = P.filter(p => selected.has(p));
+  if (span < 1) { err.textContent = "The end date must be after the start date."; return; }
+  if (span > 180) { err.textContent = "Please choose a travel window of 6 months or less."; return; }
+  if (nDays > span) { err.textContent = `Your window has only ${span} day(s); choose fewer park days.`; return; }
+  if (parks.length > nDays) { err.textContent = `You chose ${parks.length} parks; choose at least ${parks.length} park days.`; return; }
+
+  const result = PLANNER.recommend(parks, start, end, nDays);
+  document.getElementById("results").innerHTML = result.map(([title, plans]) => {
+    const best = plans[0];
+    return `<div class="plan-block">
+      <div class="eyebrow">${title}</div>
+      <div class="plan-head"><div class="dates">${fmt(best.days[0], { month: "short", day: "numeric" })} – ${fmt(best.days.at(-1), { month: "short", day: "numeric", year: "numeric" })}</div>
+        <div class="meter">Average expected score <strong style="font-size:1.25rem;color:var(--ink)">${best.mean.toFixed(1)}</strong> ${bandBadge(best.mean)}</div></div>
+      <div class="days">${best.days.map((d, k) => {
+        const p = best.parks[k], sc = best.scores[k];
+        return `<div class="day"><div class="top" style="background:${C[p]}"><div class="dow">Day ${k + 1} · ${fmt(d, { weekday: "long" })}</div>
+            <div class="dt">${fmt(d, { month: "short", day: "numeric" })}</div><div class="pk">${p}</div></div>
+          <div class="mid"><span class="sc" style="color:${bandColor(sc)}">${sc.toFixed(0)}</span>${bandBadge(sc)}</div>
+          <ul>${D.topAttractions[p].slice(0, 3).map(t => `<li><strong>${t.name}</strong> <span class="muted">· avg ${t.wait} min</span></li>`).join("")}</ul></div>`;
+      }).join("")}</div>
+      ${plans.length > 1 ? `<div style="margin-top:18px"><div class="muted small" style="font-weight:700;letter-spacing:.08em;text-transform:uppercase">Other good windows</div>
+        ${plans.slice(1).map((pl, i) => `<div class="alt"><span>Option ${i + 2}: ${fmt(pl.days[0], { month: "short", day: "numeric" })} – ${fmt(pl.days.at(-1), { month: "short", day: "numeric" })}
+          <span class="muted small">· ${pl.parks.join(" → ")}</span></span><span>${pl.mean.toFixed(1)} ${bandBadge(pl.mean)}</span></div>`).join("")}</div>` : ""}
+    </div>`;
+  }).join("") + `<p class="muted small" style="margin-top:-20px">Recommended attractions are each park's top three by 2025 average posted wait; ride them early or late in the day.</p>`;
+
+  // Chart: expected score for every date in the window, best window shaded
+  const dates = Array.from({ length: span }, (_, i) => PLANNER.addDays(start, i));
+  const shown = parks.length ? parks : P;
+  const best = result[0][1][0];
+  const i0 = Math.round((best.days[0] - start) / 86400000), i1 = i0 + nDays - 1;
+  const shade = { id: "shade", beforeDraw(c) { const x = c.scales.x, a = c.chartArea, ctx = c.ctx;
+    const l = x.getPixelForValue(i0) - 6, r = x.getPixelForValue(i1) + 6;
+    ctx.save(); ctx.fillStyle = "rgba(240,192,90,0.28)"; ctx.fillRect(l, a.top, r - l, a.bottom - a.top); ctx.restore(); } };
+  const bands = { id: "bands", beforeDatasetsDraw(c) { const y = c.scales.y, a = c.chartArea, ctx = c.ctx; ctx.save();
+    [[0, 33, "rgba(46,158,91,0.06)"], [33, 66, "rgba(227,155,45,0.06)"], [66, 100, "rgba(210,74,67,0.06)"]].forEach(([lo, hi, col]) => {
+      ctx.fillStyle = col; ctx.fillRect(a.left, y.getPixelForValue(hi), a.right - a.left, y.getPixelForValue(lo) - y.getPixelForValue(hi)); });
+    ctx.restore(); } };
+  if (chart) chart.destroy();
+  chart = new Chart(document.getElementById("windowChart"), { type: "line", plugins: [bands, shade],
+    data: { labels: dates.map(d => fmt(d, { month: "short", day: "numeric" })),
+      datasets: shown.map(p => ({ label: p, data: dates.map(d => PLANNER.expectedScore(p, d)), borderColor: C[p], backgroundColor: C[p],
+        borderWidth: 3, tension: 0.3, pointRadius: span > 60 ? 0 : 2.5 })) },
+    options: { interaction: { mode: "index", intersect: false },
+      scales: { y: { min: 0, max: 100, title: { display: true, text: "Expected crowd score" } }, x: { ticks: { maxTicksLimit: 14 } } } } });
+}
+document.getElementById("go").addEventListener("click", run);
+
+// Start with the abstract's example so the page is never empty
+document.querySelector("#presets button").click();
+</script>
+</body>
+</html>
