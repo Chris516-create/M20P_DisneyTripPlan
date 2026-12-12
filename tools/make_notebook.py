@@ -19,7 +19,7 @@ Download the files and place them in a folder named `data/` next to this noteboo
 1. Install Python 3.10+ and the libraries: `pip install pandas numpy matplotlib`
 2. Open this notebook in VS Code, choose a Python kernel, then click **Run All**.
 3. The notebook prints tables, shows charts, saves the charts to `docs/assets/`, and exports the data the website uses.
-4. To try the planner with your own dates, set `RUN_INTERACTIVE = True` in Step 6 and run that cell.
+4. To try the planner with your own dates, set `RUN_INTERACTIVE = True` in Section 7 and run that cell.
 
 **Notebook outline.**
 1. Setup · 2. Load and clean the data · 3. Define "less crowded" · 4. Crowd patterns (Q1) · 5. Consistency across years (Q2) · 6. Popularity of parks and attractions (Q3) · 7. Trip planner · 8. Export for the website · 9. Conclusions and limitations
