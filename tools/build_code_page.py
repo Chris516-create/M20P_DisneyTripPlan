@@ -49,4 +49,6 @@ for cell in notebook["cells"]:
 
 with open(os.path.join(OUT_DIR, "code_steps.js"), "w", encoding="utf-8") as f:
     f.write("window.CODE_STEPS = " + json.dumps(steps) + ";\n")
+with open(os.path.join(OUT_DIR, "code_steps.json"), "w", encoding="utf-8") as f:
+    json.dump(steps, f)
 print(f"Wrote {len(steps)} steps and {image_count} images.")

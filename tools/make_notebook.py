@@ -541,6 +541,8 @@ site = {
 }
 with open(os.path.join(EXPORT_DIR, "site_data.js"), "w") as f:
     f.write("window.SITE_DATA = " + json.dumps(site) + ";\n")
+with open(os.path.join(EXPORT_DIR, "site_data.json"), "w") as f:     # same data as plain JSON
+    json.dump(site, f)
 
 # Full daily table for the website's scrollable data viewer
 rows = calendar[["date", "park_name", "weekday", "crowd_level_pct", "crowd_rel_to_year",
@@ -553,6 +555,10 @@ compact = [[r.date, park_code[r.park_name], r.weekday[:3], int(r.crowd_level_pct
            for r in rows.itertuples()]
 with open(os.path.join(EXPORT_DIR, "calendar_rows.js"), "w") as f:
     f.write("window.CALENDAR_ROWS = " + json.dumps(compact, separators=(",", ":")) + ";\n")
+with open(os.path.join(EXPORT_DIR, "calendar_rows.json"), "w") as f:
+    json.dump({"columns": ["date", "park_index", "weekday", "crowd_level_pct", "crowd_rel_to_year",
+                           "is_holiday", "has_special_event", "is_rainy", "operating_minutes"],
+               "parks": PARKS, "rows": compact}, f, separators=(",", ":"))
 print("Exported website data to", EXPORT_DIR)
 """)
 
