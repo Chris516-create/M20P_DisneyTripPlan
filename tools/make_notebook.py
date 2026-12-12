@@ -47,8 +47,16 @@ os.makedirs(EXPORT_DIR, exist_ok=True)
 BASELINE_YEARS = [2023, 2024, 2025]   # recent complete, "normal" years
 CHECK_YEAR = 2026                     # partial year (Jan-Sep) used only as a check
 PARKS = ["Magic Kingdom", "Epcot", "Hollywood Studios", "Animal Kingdom"]
-PARK_COLORS = {"Magic Kingdom": "#2f6fdf", "Epcot": "#8e44ad",
-               "Hollywood Studios": "#e0533d", "Animal Kingdom": "#2e9e5b"}
+# ---- Macaron colour palette (light blue + light pink lead) ----
+MACARON = {"sky": "#BFD9F6", "sky_deep": "#6B8FD6", "pink": "#F7CFE0", "pink_deep": "#E78FB8",
+           "lavender": "#B39DDB", "mint": "#7CC9A0", "butter": "#F7D98B", "peach": "#F29C84",
+           "cream": "#FFF9F4", "ink": "#2E2A3B"}
+PARK_COLORS = {"Magic Kingdom": MACARON["sky_deep"], "Epcot": MACARON["lavender"],
+               "Hollywood Studios": MACARON["peach"], "Animal Kingdom": MACARON["mint"]}
+# Heatmap colour scale: mint (quiet) -> butter -> peach -> rose (busy)
+from matplotlib.colors import LinearSegmentedColormap
+MACARON_CMAP = LinearSegmentedColormap.from_list(
+    "macaron", ["#DDF2E7", "#C6EAD9", "#F7E7A1", "#F5C9B0", "#F2A7B8", "#D9739A"])
 MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
                "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
@@ -56,8 +64,16 @@ MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
 LOW_MAX = 33        # 0-33   -> Low
 MODERATE_MAX = 66   # 34-66  -> Moderate, 67-100 -> High
 
+from cycler import cycler
 plt.rcParams.update({"figure.dpi": 110, "font.size": 11,
-                     "axes.spines.top": False, "axes.spines.right": False})
+                     "figure.facecolor": MACARON["cream"], "axes.facecolor": "white",
+                     "savefig.facecolor": MACARON["cream"],
+                     "text.color": MACARON["ink"], "axes.labelcolor": MACARON["ink"],
+                     "xtick.color": MACARON["ink"], "ytick.color": MACARON["ink"],
+                     "axes.edgecolor": "#CFC7D9", "grid.color": "#E9E2EF",
+                     "axes.spines.top": False, "axes.spines.right": False,
+                     "axes.prop_cycle": cycler(color=[MACARON["sky_deep"], MACARON["pink_deep"], MACARON["mint"],
+                                                      MACARON["peach"], MACARON["lavender"], "#E5B94E"])})
 print("Setup complete.")
 """)
 
@@ -215,7 +231,7 @@ day_extremes[day_extremes["park"] == "Magic Kingdom"]
 code(r"""
 # Heatmap 1: park x month
 fig, ax = plt.subplots(figsize=(11, 3.4))
-im = ax.imshow(monthly.values, cmap="YlOrRd", vmin=20, vmax=80, aspect="auto")
+im = ax.imshow(monthly.values, cmap=MACARON_CMAP, vmin=20, vmax=80, aspect="auto")
 ax.set_xticks(range(12)); ax.set_xticklabels(MONTH_NAMES)
 ax.set_yticks(range(len(PARKS))); ax.set_yticklabels(PARKS)
 for i in range(len(PARKS)):
@@ -233,7 +249,7 @@ fig, axes = plt.subplots(4, 1, figsize=(12, 15))
 plt.subplots_adjust(hspace=0.4)
 for ax, park in zip(axes, PARKS):
     table = daily_tables[park].reindex(columns=range(1, 32))
-    im = ax.imshow(table.values, cmap="YlOrRd", vmin=0, vmax=100, aspect="auto")
+    im = ax.imshow(table.values, cmap=MACARON_CMAP, vmin=0, vmax=100, aspect="auto")
     ax.set_title(f"{park}: mean crowd score for each calendar day (2023-2025)", loc="left")
     ax.set_yticks(range(12)); ax.set_yticklabels(MONTH_NAMES)
     ax.set_xticks(range(0, 31, 2)); ax.set_xticklabels(range(1, 32, 2))
@@ -248,8 +264,8 @@ code(r"""
 yearly_monthly = calendar_clean[calendar_clean["year"].isin(BASELINE_YEARS + [CHECK_YEAR])] \
     .groupby(["park_name", "year", "month"])["crowd_level_pct"].mean().round(1)
 
-year_styles = {2023: ("#9bb3d6", "-"), 2024: ("#4c78a8", "-"),
-               2025: ("#1f3b73", "-"), 2026: ("#f28e2b", "--")}
+year_styles = {2023: (MACARON["pink_deep"], "-"), 2024: (MACARON["lavender"], "-"),
+               2025: (MACARON["sky_deep"], "-"), 2026: (MACARON["peach"], "--")}
 
 fig, axes = plt.subplots(2, 2, figsize=(12, 8), sharey=True)
 for ax, park in zip(axes.flat, PARKS):
@@ -317,7 +333,7 @@ axes[0].set_title("Headliner wait: mean of top-5 attraction waits")
 axes[1].set_title("Mean wait across all tracked attractions")
 for ax in axes:
     ax.set_ylabel("Minutes"); ax.grid(axis="y", alpha=0.3)
-    ax.axvspan(2019.5, 2021.5, color="grey", alpha=0.12)   # COVID years
+    ax.axvspan(2019.5, 2021.5, color=MACARON["sky"], alpha=0.35)   # COVID years
 axes[0].legend(fontsize=9)
 plt.tight_layout()
 plt.savefig(os.path.join(EXPORT_DIR, "park_popularity.png"), dpi=150)
