@@ -27,7 +27,17 @@ The CSV files are in `data/`. To download them yourself, get them from the Kaggl
 4. The notebook prints the tables, shows the charts, saves the charts to `docs/assets/`, and exports the data the website uses.
 5. To plan your own trip inside the notebook, set `RUN_INTERACTIVE = True` in Section 7 and run that cell.
 
-To refresh the website's Code page after changing the notebook: `python tools/build_code_page.py`.
+To refresh the website's Code page data after changing the notebook: `python tools/build_code_page.py`.
+
+## How the website is built
+The site was designed in Figma Make and its source is in `website/` (React + Vite + Recharts). It reads the JSON files the notebook exports to `docs/assets/`. To rebuild it after changing the design:
+```
+cd website
+npm install
+npx vite build --base=./
+cp -r dist/* ../docs/
+```
+GitHub Pages serves the `docs/` folder (Settings → Pages → Deploy from a branch → `main` / `docs`).
 
 ## What "less crowded" means
 The crowd score is **not a visitor count**; it rates how busy a park was on a day compared with that park's other days. A date is less crowded if its **expected score** (the 2023–2025 average for the same calendar date, ±3 days) is lower. Bands: Low 0–33, Moderate 34–66, High 67–100. Parks are compared with wait times, not crowd scores.
@@ -36,13 +46,14 @@ The crowd score is **not a visitor count**; it rates how busy a park was on a da
 ```
 disney_trip_planner.ipynb   the documented analysis notebook (main submission code)
 data/                       Kaggle CSV files
-docs/                       the website (GitHub Pages): About, Dataset, Code, Parks & Findings, Trip Planner
-docs/assets/                charts and data exported by the notebook
+docs/                       the built website (GitHub Pages): About, Dataset, Code, Parks & Findings, Trip Planner
+docs/assets/                charts and data exported by the notebook, plus the site's built JS/CSS
+website/                    website source code (Figma Make export, React + Vite)
 tools/build_code_page.py    builds the website's Code page from the notebook
 tools/make_notebook.py      script that generated the notebook's cells
 ```
 
 ## GenAI use
-Claude (Anthropic) was used to help plan the project, write and debug the Python code, and build the website. All results were checked by running the notebook from start to finish.
+Claude (Anthropic) was used to help plan the project, write and debug the Python code, and build the website; the final site design was generated with Figma Make. All results were checked by running the notebook from start to finish.
 
 Independent student project, not affiliated with or endorsed by Disney. Park photos are from Wikimedia Commons and credited on the site.

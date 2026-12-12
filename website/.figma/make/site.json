@@ -1,0 +1,10 @@
+{
+  "description": "Explore Disney World crowd data, findings, and Python analysis, then plan a 1–7 day trip with park and date recommendations for a less crowded visit.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
